@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Test Site</title>
+  <meta name="color-scheme" content="light dark">
+  <style>
+    :root{
+      --bg: #0b0c10;
+      --panel: #111319;
+      --text: #e8ebf0;
+      --muted: #a6b0c0;
+      --brand: #7c5cff;
+      --brand-2:#1de9b6;
+      --ring: #7c5cff55;
+      --ok: #22c55e; --warn:#f59e0b; --err:#ef4444;
+    }
+    :root.light{
+      --bg:#f6f7fb; --panel:#ffffff; --text:#0f172a; --muted:#64748b; --ring:#6d28d955;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; font: 16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Helvetica Neue',Arial,'Noto Sans',sans-serif; background:var(--bg); color:var(--text)}
+    a{color:inherit}
+    .container{max-width:1100px; margin:0 auto; padding:24px}
+    .nav{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 24px; position:sticky; top:0; backdrop-filter:saturate(180%) blur(8px); background:color-mix(in oklab, var(--bg) 85%, transparent); border-bottom:1px solid color-mix(in oklab, var(--text) 12%, transparent); z-index:10}
+    .btn{appearance:none; border:1px solid color-mix(in oklab, var(--text) 14%, transparent); background:linear-gradient(180deg, color-mix(in oklab, var(--panel) 80%, transparent), var(--panel)); color:var(--text); padding:10px 14px; border-radius:12px; cursor:pointer; transition:transform .08s ease, box-shadow .2s ease, border-color .2s ease; box-shadow:0 1px 0 0 rgba(255,255,255,.04) inset, 0 10px 25px -15px color-mix(in oklab,var(--brand) 50%, transparent);
+    }
+    .btn:hover{transform:translateY(-1px); border-color:var(--brand)}
+    .btn.primary{background:linear-gradient(180deg, color-mix(in oklab, var(--brand) 25%, var(--panel)), var(--panel)); border-color:var(--brand); box-shadow:0 10px 30px -12px var(--ring)}
+    .btn.ghost{background:transparent}
+    .logo{display:flex; align-items:center; gap:10px; font-weight:700}
+    .logo .dot{width:14px; height:14px; border-radius:50%; background:radial-gradient(circle at 30% 30%, white, var(--brand)); box-shadow:0 0 30px var(--ring)}
+
+    .hero{padding:72px 24px 24px}
+    .hero h1{font-size: clamp(34px, 5vw, 56px); line-height:1.05; margin:0 0 8px}
+    .hero p{color:var(--muted); margin:0 0 24px; max-width:60ch}
+    .grid{display:grid; gap:16px}
+    @media (min-width:768px){ .grid.cols-3{grid-template-columns:repeat(3,1fr);} .grid.cols-2{grid-template-columns:repeat(2,1fr);} }
+
+    .card{background:var(--panel); border:1px solid color-mix(in oklab, var(--text) 10%, transparent); padding:18px; border-radius:16px; position:relative; overflow:hidden}
+    .card h3{margin:4px 0 8px}
+    .kpi{display:flex; align-items:center; justify-content:space-between}
+    .badge{font-size:12px; padding:3px 8px; border-radius:999px; border:1px solid color-mix(in oklab, var(--text) 15%, transparent); background:color-mix(in oklab, var(--panel) 70%, transparent)}
+    .muted{color:var(--muted)}
+    .divider{height:1px; background:color-mix(in oklab, var(--text) 12%, transparent); margin:16px 0}
+
+    .tabs{display:flex; gap:6px; flex-wrap:wrap}
+    .tab{padding:8px 12px; border-radius:10px; border:1px solid color-mix(in oklab, var(--text) 10%, transparent); cursor:pointer; background:color-mix(in oklab, var(--panel) 80%, transparent)}
+    .tab[aria-selected="true"]{border-color:var(--brand); box-shadow:0 6px 22px -14px var(--ring)}
+    .tabpanels{margin-top:12px}
+
+    .field{display:grid; gap:6px}
+    input, textarea, select{width:100%; padding:10px 12px; border-radius:12px; border:1px solid color-mix(in oklab, var(--text) 14%, transparent); background:color-mix(in oklab, var(--panel) 90%, transparent); color:var(--text)}
+    input:focus, textarea:focus, select:focus{outline:none; border-color:var(--brand); box-shadow:0 0 0 6px var(--ring)}
+
+    .pillbar{display:flex; gap:10px; flex-wrap:wrap}
+    .pill{padding:6px 10px; border-radius:999px; border:1px dashed color-mix(in oklab, var(--text) 18%, transparent)}
+
+    .footer{padding:48px 24px; color:var(--muted); text-align:center}
+    .code{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size:13px; background:color-mix(in oklab, var(--panel) 85%, transparent); border:1px solid color-mix(in oklab, var(--text) 12%, transparent); padding:12px; border-radius:12px; overflow:auto}
+
+    .toast{position:fixed; right:18px; bottom:18px; background:var(--panel); border:1px solid color-mix(in oklab, var(--text) 14%, transparent); padding:12px 14px; border-radius:14px; display:none}
+    .toast.show{display:block; animation: pop .25s ease}
+    @keyframes pop{from{transform:scale(.96); opacity:.8} to{transform:scale(1); opacity:1}}
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="logo"><span class="dot"></span> Test Site</div>
+    <div style="display:flex; gap:8px; align-items:center">
+      <button class="btn ghost" id="themeToggle" aria-label="Toggle theme">Toggle Theme</button>
+      <a class="btn primary" href="#sandbox">Open Sandbox</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>All‑in‑one testing playground</h1>
+      <p>Use this page to test buttons, forms, tabs, cards, toasts, validation, upload, and basic JS behaviors. It’s a clean starting point you can customize.</p>
+      <div class="pillbar" aria-label="Quick tags">
+        <span class="pill">Accessible</span><span class="pill">Responsive</span><span class="pill">No deps</span><span class="pill">Dark/Light</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="componentsH" class="grid cols-3">
+      <div class="card">
+        <div class="kpi">
+          <h3 id="componentsH">Buttons</h3>
+          <span class="badge">UI</span>
+        </div>
+        <p class="muted">States, toasts, and disabled handling.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <button class="btn primary" id="btnToast">Show Toast</button>
+          <button class="btn" id="btnLoad">Simulate Loading</button>
+          <button class="btn ghost" disabled id="btnDisabled">Disabled</button>
+        </div>
+        <div class="divider"></div>
+        <div class="code" aria-live="polite"><strong>Log:</strong> <span id="log">ready</span></div>
+      </div>
+
+      <div class="card">
+        <div class="kpi">
+          <h3>Tabs</h3>
+          <span class="badge">JS</span>
+        </div>
+        <div role="tablist" aria-label="Sample tabs" class="tabs" id="tabs">
+          <button class="tab" role="tab" aria-selected="true" aria-controls="p1" id="t1">Alpha</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="p2" id="t2">Beta</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="p3" id="t3">Gamma</button>
+        </div>
+        <div class="tabpanels">
+          <div id="p1" role="tabpanel" aria-labelledby="t1">Alpha content. Try keyboard arrows ← → to switch.</div>
+          <div id="p2" role="tabpanel" aria-labelledby="t2" hidden>Beta content with a <a href="#">link</a>.</div>
+          <div id="p3" role="tabpanel" aria-labelledby="t3" hidden>Gamma content with <code>code</code>.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="kpi">
+          <h3>Form</h3>
+          <span class="badge">Validation</span>
+        </div>
+        <form id="demoForm" novalidate>
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" placeholder="Ada Lovelace" required />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="role">Role</label>
+            <select id="role" name="role">
+              <option>Tester</option>
+              <option>Developer</option>
+              <option>Designer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="msg">Message</label>
+            <textarea id="msg" name="msg" rows="4" placeholder="Say hi…"></textarea>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center">
+            <button class="btn primary" type="submit">Submit</button>
+            <span id="formStatus" class="muted" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="sandbox" class="grid cols-2" style="margin-top:24px">
+      <div class="card">
+        <div class="kpi">
+          <h3>File Sandbox</h3>
+          <span class="badge">Local</span>
+        </div>
+        <p class="muted">Drag & drop files here to preview names and sizes (no upload).</p>
+        <div id="drop" style="border:2px dashed color-mix(in oklab, var(--text) 18%, transparent); border-radius:16px; padding:18px; min-height:120px; display:grid; place-items:center">Drop files or click to select</div>
+        <input type="file" id="fileInput" hidden multiple>
+        <ul id="fileList" class="muted"></ul>
+      </div>
+      <div class="card">
+        <div class="kpi">
+          <h3>Performance Toy</h3>
+          <span class="badge">Canvas</span>
+        </div>
+        <p class="muted">Spawn shapes and watch the counter; good for simple interaction testing.</p>
+        <div style="display:flex; gap:8px; margin-bottom:8px">
+          <button class="btn" id="addShapes">+100 shapes</button>
+          <button class="btn" id="clearShapes">Clear</button>
+          <span class="badge" id="shapeCount">0</span>
+        </div>
+        <canvas id="c" width="600" height="260" style="width:100%; background:color-mix(in oklab, var(--panel) 90%, transparent); border-radius:12px; border:1px solid color-mix(in oklab, var(--text) 12%, transparent)"></canvas>
+      </div>
+    </section>
+
+    <section style="margin-top:24px" class="grid cols-3">
+      <div class="card">
+        <h3>Checklist</h3>
+        <ul class="muted">
+          <li>Semantic HTML</li>
+          <li>Keyboard‑friendly tabs</li>
+          <li>Accessible focus rings</li>
+          <li>Dark/Light theme toggle</li>
+          <li>No external libraries</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Quick JSON Echo</h3>
+        <p class="muted">Paste JSON and see it pretty‑printed below.</p>
+        <textarea id="jsonIn" rows="6" class="code" placeholder='{"hello":"world"}'></textarea>
+        <div class="divider"></div>
+        <pre id="jsonOut" class="code" aria-live="polite"></pre>
+      </div>
+      <div class="card">
+        <h3>Copy Test</h3>
+        <p class="muted">Click to copy text to your clipboard.</p>
+        <div style="display:flex; gap:8px">
+          <input id="copySrc" value="Hello from Test Site!" />
+          <button class="btn" id="copyBtn">Copy</button>
+        </div>
+        <p id="copyStatus" class="muted" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="footer">
+      Built with ❤️ for quick testing. Customize colors in <span class="code">:root</span> and ship.
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">✅ Toast: It worked!</div>
+
+  <script>
+    // Theme toggle with localStorage
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const stored = localStorage.getItem('theme');
+    if(stored === 'light') root.classList.add('light');
+    themeToggle.addEventListener('click', ()=>{
+      root.classList.toggle('light');
+      localStorage.setItem('theme', root.classList.contains('light') ? 'light' : 'dark');
+    });
+
+    // Toasts & loading button
+    const toast = document.getElementById('toast');
+    const log = document.getElementById('log');
+    document.getElementById('btnToast').addEventListener('click', ()=>{
+      toast.classList.add('show');
+      log.textContent = 'toast shown';
+      setTimeout(()=> toast.classList.remove('show'), 1800);
+    });
+    document.getElementById('btnLoad').addEventListener('click', (e)=>{
+      const btn=e.currentTarget; const before=btn.textContent; btn.disabled=true; btn.textContent='Loading…'; log.textContent='loading…';
+      setTimeout(()=>{ btn.disabled=false; btn.textContent=before; log.textContent='done'; }, 1200);
+    });
+
+    // A11y tabs
+    const tabs = document.getElementById('tabs');
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+    tabs?.addEventListener('click', (e)=>{
+      if(e.target.matches('.tab')) selectTab(e.target.id);
+    });
+    tabs?.addEventListener('keydown', (e)=>{
+      const keys={ArrowLeft:-1, ArrowRight:1};
+      if(!(e.key in keys)) return; e.preventDefault();
+      const list = Array.from(tabs.querySelectorAll('.tab'));
+      const i = list.findIndex(t=>t.getAttribute('aria-selected')==='true');
+      const next = (i + keys[e.key] + list.length) % list.length;
+      list[next].focus(); selectTab(list[next].id);
+    });
+    function selectTab(id){
+      const list = tabs.querySelectorAll('.tab');
+      list.forEach(t=>t.setAttribute('aria-selected', t.id===id));
+      panels.forEach(p=>p.hidden = (p.id !== 'p'+id.slice(1)));
+    }
+
+    // Form validate
+    document.getElementById('demoForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const form = e.currentTarget; const status = document.getElementById('formStatus');
+      if(!form.checkValidity()){
+        status.textContent = 'Please fill out all required fields.'; status.style.color='var(--warn)';
+        form.querySelector(':invalid')?.focus(); return;
+      }
+      status.textContent = 'Submitting…'; status.style.color='var(--muted)';
+      setTimeout(()=>{ status.textContent = 'Submitted ✔️ (fake)'; status.style.color='var(--ok)'; }, 800);
+    });
+
+    // File sandbox
+    const drop = document.getElementById('drop');
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    function showFiles(files){
+      fileList.innerHTML='';
+      [...files].forEach(f=>{
+        const li=document.createElement('li');
+        li.textContent = `${f.name} — ${(f.size/1024).toFixed(1)} KB`;
+        fileList.appendChild(li);
+      });
+    }
+    drop.addEventListener('click',()=> fileInput.click());
+    fileInput.addEventListener('change', e=> showFiles(e.target.files));
+    drop.addEventListener('dragover', e=>{ e.preventDefault(); drop.style.borderColor='var(--brand)'; });
+    drop.addEventListener('dragleave', ()=> drop.style.borderColor='');
+    drop.addEventListener('drop', e=>{ e.preventDefault(); drop.style.borderColor=''; showFiles(e.dataTransfer.files); });
+
+    // Canvas performance toy
+    const c = document.getElementById('c');
+    const ctx = c.getContext('2d');
+    const addBtn = document.getElementById('addShapes');
+    const clearBtn = document.getElementById('clearShapes');
+    const count = document.getElementById('shapeCount');
+    let balls=[]; let raf;
+    function random(min,max){return Math.random()*(max-min)+min}
+    function add(n=100){
+      for(let i=0;i<n;i++){
+        balls.push({x:random(10,c.width-10), y:random(10,c.height-10), r:random(3,12), vx:random(-2,2), vy:random(-2,2)});
+      }
+      count.textContent = String(balls.length);
+      if(!raf) loop();
+    }
+    function loop(){
+      raf = requestAnimationFrame(loop);
+      ctx.clearRect(0,0,c.width,c.height);
+      ctx.save();
+      for(const b of balls){
+        b.x+=b.vx; b.y+=b.vy; if(b.x<b.r||b.x>c.width-b.r) b.vx*=-1; if(b.y<b.r||b.y>c.height-b.r) b.vy*=-1;
+        const g = ctx.createRadialGradient(b.x-2,b.y-2,1,b.x,b.y,b.r);
+        g.addColorStop(0,'white'); g.addColorStop(1,'#7c5cff');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill();
+      }
+      ctx.restore();
+    }
+    addBtn.addEventListener('click',()=> add(100));
+    clearBtn.addEventListener('click',()=>{ balls=[]; count.textContent='0'; if(raf) cancelAnimationFrame(raf); raf=null; ctx.clearRect(0,0,c.width,c.height); });
+
+    // JSON pretty printer
+    const jsonIn = document.getElementById('jsonIn');
+    const jsonOut = document.getElementById('jsonOut');
+    jsonIn.addEventListener('input',()=>{
+      try{ const obj = JSON.parse(jsonIn.value); jsonOut.textContent = JSON.stringify(obj, null, 2); jsonOut.style.color='inherit'; }
+      catch(e){ jsonOut.textContent = 'Invalid JSON'; jsonOut.style.color='var(--err)'; }
+    });
+
+    // Copy test
+    document.getElementById('copyBtn').addEventListener('click', async()=>{
+      const src = document.getElementById('copySrc').value;
+      try{ await navigator.clipboard.writeText(src); document.getElementById('copyStatus').textContent='Copied!'; }
+      catch{ document.getElementById('copyStatus').textContent='Copy failed'; }
+    });
+  </script>
+</body>
+</html>
